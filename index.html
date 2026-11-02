@@ -179,7 +179,7 @@ body.cinema .letterbox{height:52px;}
   padding:clamp(96px,10vh,120px) clamp(20px,6vw,96px);pointer-events:none;
   scroll-margin-top:96px;
 }
-.panel-inner{max-width:640px;pointer-events:none;position:relative;}
+.panel-inner{max-width:min(500px,36vw);pointer-events:none;position:relative;}
 .panel-inner::before{
   content:'';position:absolute;inset:-70px -90px;z-index:-1;pointer-events:none;
   background:radial-gradient(58% 62% at 28% 50%, rgba(7,7,7,.80) 0%, rgba(7,7,7,.55) 45%, rgba(7,7,7,0) 78%);
@@ -281,7 +281,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0
 .stat-l{margin-top:8px;font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:rgba(232,221,205,.45);}
 
 /* collection --------------------------------------------------- */
-.collection{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none;max-width:560px;}
+.collection{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none;max-width:500px;}
 .collection-card{
   position:relative;display:flex;flex-direction:column;gap:8px;text-align:left;
   padding:20px 18px 18px;border:1px solid var(--line-soft);border-radius:2px;
@@ -763,12 +763,32 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- ============================== LIBRARIES ============================== -->
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
 
-<script>
+<!-- Three.js is loaded as an ES module: the old build/three.min.js UMD bundle is
+     deprecated (r150+) and removed in later releases, so this is the durable path.
+     Two CDNs are tried so a single CDN outage cannot blank the scene. -->
+<script type="module">
+/* No top-level await: Vite's default build target (es2020) rejects it and would
+   fail `vite build` on Vercel. Resolve the loader first, then boot inside .then. */
+const THREE_URLS = [
+  'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js',
+  'https://unpkg.com/three@0.160.1/build/three.module.min.js',
+];
+function loadThree() {
+  let i = 0;
+  const next = () => {
+    if (i >= THREE_URLS.length) return Promise.resolve(null);
+    const url = THREE_URLS[i++];
+    return import(/* @vite-ignore */ url).catch(next);
+  };
+  return next();
+}
+loadThree().then(function (THREE) {
+  if (THREE) window.THREE = THREE;
+
 /* ============================================================================
    RAVEN FORGE — single-file cinematic 3D experience
    ---------------------------------------------------------------------------
@@ -1665,11 +1685,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0
     /* ---------- camera choreography ---------- */
     const KEYS = [
       { p: 0.0, pos: [0.15, 0.98, 6.6], tgt: [0.28, 0.04, 0], rot: [-0.06, -0.45, 0], fov: 40, key: 150, rim: 1.5, fill: 14, px: 1.4 },
-      { p: 0.16, pos: [-0.35, 0.86, 6.0], tgt: [-0.28, 0.02, 0], rot: [0.0, 1.35, 0], fov: 40, key: 168, rim: 2.2, fill: 12, px: -0.95 },
-      { p: 0.33, pos: [0.2, 0.6, 4.35], tgt: [0.2, 0.36, 0.24], rot: [0.04, 0.85, 0], fov: 38, key: 140, rim: 1.8, fill: 16, px: 0.88 },
-      { p: 0.50, pos: [-0.25, 0.34, 4.05], tgt: [-0.2, 0.04, 0.3], rot: [0.0, -0.15, 0], fov: 38, key: 124, rim: 1.2, fill: 9, px: -1.0 },
-      { p: 0.66, pos: [0.2, 0.28, 5.3], tgt: [0.22, 0.02, 0.05], rot: [0.0, 0.25, 0], fov: 40, key: 160, rim: 1.9, fill: 15, px: 1.45 },
-      { p: 0.82, pos: [-0.25, 1.12, 5.9], tgt: [-0.2, 0.02, 0], rot: [-0.02, -0.9, 0], fov: 42, key: 180, rim: 2.4, fill: 18, px: -0.98 },
+      { p: 0.16, pos: [-0.35, 0.86, 6.0], tgt: [-0.28, 0.02, 0], rot: [0.0, 1.35, 0], fov: 40, key: 168, rim: 2.2, fill: 12, px: -2.55 },
+      { p: 0.33, pos: [0.2, 0.62, 4.9], tgt: [0.2, 0.34, 0.24], rot: [0.04, 0.85, 0], fov: 38, key: 140, rim: 1.8, fill: 16, px: 3.3 },
+      { p: 0.50, pos: [-0.25, 0.36, 4.75], tgt: [-0.2, 0.04, 0.3], rot: [0.0, -0.15, 0], fov: 38, key: 124, rim: 1.2, fill: 9, px: -2.6 },
+      { p: 0.66, pos: [0.2, 0.28, 5.3], tgt: [0.22, 0.02, 0.05], rot: [0.0, 0.25, 0], fov: 40, key: 160, rim: 1.9, fill: 15, px: 2.95 },
+      { p: 0.82, pos: [-0.25, 1.12, 5.9], tgt: [-0.2, 0.02, 0], rot: [-0.02, -0.9, 0], fov: 42, key: 180, rim: 2.4, fill: 18, px: -2.9 },
       { p: 1.0, pos: [0.0, 0.78, 8.1], tgt: [0, 0.06, 0], rot: [-0.1, -1.35, 0], fov: 38, key: 150, rim: 1.3, fill: 10, px: 0 },
     ];
 
@@ -1698,14 +1718,26 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0
     const panels = $$('.panel');
 
     function readProgress() {
-      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      sceneState.target = clamp(window.scrollY / max, 0, 1);
-
+      /* Progress is measured in PANEL units, not raw pixels: raw scroll fraction is
+         skewed by the footer height, which left each section sitting between two
+         camera keys (bag half-travelled, overlapping the copy). Panel units make
+         every section land exactly on its key: 0, 1/6, 2/6 … 1. */
+      const centre = window.scrollY + window.innerHeight * 0.5;
+      const last = panels.length - 1;
       let idx = 0;
-      panels.forEach((el, i) => {
-        const r = el.getBoundingClientRect();
-        if (r.top <= window.innerHeight * 0.5) idx = i;
-      });
+      let p = 0;
+      for (let i = 0; i < panels.length; i++) {
+        const top = panels[i].getBoundingClientRect().top + window.scrollY;
+        const h = Math.max(1, panels[i].offsetHeight);
+        if (centre >= top && centre < top + h) {
+          idx = i;
+          /* key i sits at the moment panel i is CENTRED, not top-aligned */
+          p = (i + (centre - top) / h - 0.5) / Math.max(1, last);
+          break;
+        }
+        if (i === last) p = 1;
+      }
+      sceneState.target = clamp(p, 0, 1);
       if (idx !== lastScene) {
         lastScene = idx;
         const label = panels[idx].getAttribute('data-label') || '';
@@ -1776,7 +1808,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0
       product.rotation.x += (pose.rot[0] - product.rotation.x) * 0.14;
       product.rotation.y += (pose.rot[1] - product.rotation.y) * 0.14;
       product.rotation.z += (pose.rot[2] - product.rotation.z) * 0.14;
-      product.position.x += (pose.px - product.position.x) * 0.12;
+      product.position.x += (pose.px - product.position.x) * 0.16;
       product.position.y = 0.02 + Math.sin(clock.elapsedTime * 0.55) * 0.022;
 
       /* the atelier footer takes over at the very end — let the product recede */
@@ -1879,6 +1911,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0
     if (id && id.length > 1) scrollToTarget(id);
   });
 })();
+});
 </script>
 </body>
 </html>

@@ -33,6 +33,7 @@
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;}
 html{-webkit-text-size-adjust:100%;}
+html{overflow-x:clip;}
 body{
   background:var(--ink);
   color:var(--cream);
@@ -40,12 +41,12 @@ body{
   font-weight:300;
   font-size:16px;
   line-height:1.7;
-  overflow-x:hidden;
+  overflow-x:clip;
   -webkit-font-smoothing:antialiased;
   -moz-osx-font-smoothing:grayscale;
 }
 body.dead-webgl #webgl{display:none;}
-body.dead-webgl .fallback{opacity:1;visibility:visible;}
+body.dead-webgl .fallback{opacity:1 !important;visibility:visible !important;transition:none;}
 body.is-locked{overflow:hidden;}
 img{max-width:100%;display:block;}
 a{color:inherit;text-decoration:none;}
@@ -1282,7 +1283,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0
 
       const bump = new THREE.CanvasTexture(cBump);
       bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
-      bump.repeat.set(2.6, 2.6);
+      bump.repeat.set(1.5, 1.5);
       bump.anisotropy = maxAniso;
 
       const rough = new THREE.CanvasTexture(cBump);
@@ -1298,16 +1299,17 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0
     const leatherMat = new THREE.MeshPhysicalMaterial({
       map: leatherTex.map,
       bumpMap: leatherTex.bump,
-      bumpScale: 0.95,
+      bumpScale: 0.62,
       roughnessMap: leatherTex.rough,
-      roughness: 1.0,
+      roughness: 0.74,
       metalness: 0.02,
       color: new THREE.Color(CONFIG.products[0].leather),
-      sheen: 0.55,
-      sheenRoughness: 0.62,
-      sheenColor: new THREE.Color(0x8a5a34),
-      envMapIntensity: 1.15,
-      clearcoat: 0.0,
+      sheen: 0.85,
+      sheenRoughness: 0.42,
+      sheenColor: new THREE.Color(0xa06c40),
+      envMapIntensity: 1.25,
+      clearcoat: 0.16,
+      clearcoatRoughness: 0.62,
     });
 
     const strapMat = new THREE.MeshPhysicalMaterial({
@@ -1828,7 +1830,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0
   function fallback(reason) {
     console.warn('[Raven Forge] WebGL unavailable:', reason);
     document.body.classList.add('dead-webgl');
+    const card = document.querySelector('.fallback');
+    if (card) card.style.opacity = '1';
   }
+  window.RavenFallback = fallback;
 
   try {
     if (!window.THREE) throw new Error('three-missing');
